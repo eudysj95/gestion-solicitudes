@@ -6,6 +6,8 @@ import { AuthError } from "../errors.js";
 
 const JWT_EXPIRES_IN = "8h";
 
+const DUMMY_HASH = "$2b$10$JTqfpWdbu8z0xsV3bGgE3eenni9W1lPJo9Pe41cvUZ8JCdR0wCzgu";
+
 export function publicUser(user) {
   return {
     id: user.id,
@@ -19,9 +21,10 @@ export function publicUser(user) {
 
 export async function login(email, password) {
   const user = await prisma.usuario.findUnique({ where: { email: email.toLowerCase() } });
-  const valido = user && user.activo && (await bcrypt.compare(password, user.passwordHash));
+  const hashComparar = user && user.activo ? user.passwordHash : DUMMY_HASH;
+  const coincide = await bcrypt.compare(password, hashComparar);
 
-  if (!valido) {
+  if (!user || !user.activo || !coincide) {
     throw new AuthError("Credenciales inválidas");
   }
 

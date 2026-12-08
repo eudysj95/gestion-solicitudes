@@ -25,8 +25,8 @@ export async function track(req, res, next) {
 
 export async function listar(req, res, next) {
   try {
-    const page = Number(req.query.page) || 1;
-    const pageSize = Math.min(Number(req.query.pageSize) || 20, 100);
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const pageSize = Math.min(Math.max(1, Number(req.query.pageSize) || 20), 100);
     res.json(
       await solicitudService.listarSolicitudes({
         estado: req.query.estado,

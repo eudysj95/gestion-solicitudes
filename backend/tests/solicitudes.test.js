@@ -173,6 +173,19 @@ describe("GET /api/admin/solicitudes", () => {
     expect(res.body.items).toHaveLength(1);
     expect(res.body.total).toBe(1);
   });
+
+  it("acota page y pageSize negativos en vez de fallar", async () => {
+    prisma.solicitud.findMany.mockResolvedValue([]);
+    prisma.solicitud.count.mockResolvedValue(0);
+
+    const res = await request(app)
+      .get("/api/admin/solicitudes?page=-5&pageSize=-3")
+      .set("Cookie", cookieAdmin);
+
+    expect(res.status).toBe(200);
+    expect(res.body.page).toBe(1);
+    expect(res.body.pageSize).toBe(1);
+  });
 });
 
 describe("PATCH /api/admin/solicitudes/:id/estado", () => {
@@ -265,6 +278,21 @@ describe("POST /api/admin/usuarios", () => {
 
     expect(res.status).toBe(403);
     expect(prisma.usuario.create).not.toHaveBeenCalled();
+  });
+
+  it("responde 409 si el email ya existe al momento de crear (carrera)", async () => {
+    prisma.usuario.findUnique
+      .mockResolvedValueOnce(adminUser)
+      .mockResolvedValueOnce(null);
+    prisma.usuario.create.mockRejectedValue(Object.assign(new Error("Unique"), { code: "P2002" }));
+
+    const res = await request(app)
+      .post("/api/admin/usuarios")
+      .set("Cookie", cookieAdmin)
+      .send({ email: "duplicado@test.com", password: "Secreta123", nombre: "Dup", rol: "AGENTE" });
+
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("EMAIL_TAKEN");
   });
 });
 

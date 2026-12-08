@@ -1,6 +1,6 @@
 # Feature: Sistema de Gestión de Solicitudes (reto de entrevista)
 
-Objetivo: app web para registrar y gestionar solicitudes (dominio Soporte de TI) que el usuario pueda explicar en video de 3-5 min + entrevista técnica. Branch: `feat/gestion-solicitudes` (repo local nuevo; push/PR solo con confirmación del usuario; sin remoto no hay cadena de PRs aún). Delivery: `ask-on-risk`; test runner: Vitest + Supertest (backend). Forecast: ~2500-4000 líneas autoreadas → supera 400; estrategia de cadena se decide cuando exista remoto.
+Objetivo: app web para registrar y gestionar solicitudes (dominio Soporte de TI) que el usuario pueda explicar en video de 3-5 min + entrevista técnica. Branch: `feat/gestion-solicitudes` (repo local nuevo; push/PR solo con confirmación del usuario). Delivery: `feature-branch-chain` (decisión del usuario 2026-12-08: PRs encadenados al crear el remoto); test runner: Vitest + Supertest (backend). Forecast: ~2300 líneas autoreadas.
 
 ## Specs
 
@@ -29,10 +29,10 @@ Objetivo: app web para registrar y gestionar solicitudes (dominio Soporte de TI)
 - T4 | S3,S4 | inline | Scaffold backend Express + frontend React/Vite | hecho — 9b90d70 (Risk: none)
 - T5 | S3,S5,S9 | inline | Auth JWT httpOnly + bcrypt + rate limit + validación | hecho — a4c7a3f (Risk: item 2 auth) — 8 tests
 - T6 | S1,S2,S6,S7 | inline | Solicitudes: alta, estados, historial, código de seguimiento | hecho — ae8a1b3 (Risk: items 2 y 4 — roles + compare-and-set) — 14 tests; suite 22/22
-- T7 | S1,S6,SA2 | inline | Formulario público + consulta por tracking | pendiente
-- T8 | S3,S10 | inline | Panel admin + dashboard recharts | pendiente
-- T9 | S10 | inline | Tests auth + endpoints críticos | pendiente
-- T10 | S11 | inline | README + .env.example + config deploy + seed admin | pendiente
+- T7 | S1,S6,SA2 | inline | Formulario público + consulta por tracking | hecho — a738a19 (Risk: none) — junto con T8 (shell compartido)
+- T8 | S3,S10 | inline | Panel admin + dashboard recharts | hecho — a738a19 (Risk: none)
+- T9 | S10 | inline | Tests auth + endpoints críticos | hecho — a4c7a3f + ae8a1b3 (22/22: auth 7, rate limit 1, solicitudes 14)
+- T10 | S11 | inline | README + .env.example + config deploy + seed admin | hecho — de50c4d (Risk: item 5 delivery: SPA serving en producción) + 02b560a fix schema (datasource) + migración init
 
 ## Log
 
@@ -44,3 +44,7 @@ Objetivo: app web para registrar y gestionar solicitudes (dominio Soporte de TI)
 - L3 (2026-12-08): "listo, ya en pro, arranca" — autorización explícita de implementación con modelo Pro.
 - L4 (2026-12-08): fase de diseño completa (T1-T3) con Pro según la estrategia acordada. Commits: 160994b (feature doc), 4ef78fa (modelo de datos), c8ecf7f (API), d4fccb7 (seguridad OWASP). Código de seguimiento: derivado del id (`SOL-{año}-{id:06d}`) — tradeoff documentado en docs/data-model.md.
 - L5 (2026-12-08): backend implementado (T4-T6). RED observado antes de cada bloque (auth: 7/7 rojos → 7/7 verdes; solicitudes: módulo faltante → 14/14 verdes). Bug de fixture en tests (faltaba `historial: []`) corregido. Decisiones: código de seguimiento asignado en la transacción de alta (columna nullable + UNIQUE); transiciones con compare-and-set (`updateMany` condicional) para carreras entre agentes; rate limit login 10/15min (IPs compartidas de oficina). Diferencial N/A (greenfield). Verificación independiente: al cierre de la feature (un solo verifier para entregas inline).
+- L6 (2026-12-08): frontend completo (T7-T8, commit a738a19 — shell/labels/api compartidos, un solo commit para no dejar la app rota a mitad). T10 (de50c4d): README + docker-compose + SPA serving en producción (smoke test: health ok, fallback SPA ok, 404 JSON en /api). BUG ENCONTRADO Y CORREGIDO (02b560a): el schema.prisma de T1 tenía el bloque `datasource` incompleto (faltaba el header); `prisma validate` lo detectó al generar la migración. Suite 22/22. Forecast acumulado: ~2300 líneas autoreadas (>400) — cadena de PRs pendiente de decidir cuando exista repo remoto. Verificador independiente: lanzado al cierre (items 2 y 4 nombrados en Risk).
+- L7 (2026-12-08): verificador independiente (scratch /tmp, workspace intacto) → PASS, 0 blockers, 8 advisories. Lote de corrección 886793c cierra: A1 paths del doc OWASP (el evaluador buscaba archivos con nombres viejos), A2 timing side-channel en login (bcrypt contra hash dummy), A3 page negativa → 500 (clamp), A5 carrera email duplicado P2002 → 500 (mapeado a 409). Tests fijados (24/24). Advisories abiertos aceptados: A4 sin test del rate limit del formulario (verificado en vivo), A6 bundle 738kB (code-splitting futura), A7 extras S10 (export/responsive/Docker amplio) documentados como mejoras, A8 deploy URL + video (acciones humanas del usuario). Esquema del reto cubierto; cierre de feature.
+- L8 (2026-12-08, usuario en Flash): "con respecto a lo de los productos quiero que sean encadenados" → estrategia de delivery confirmada: **feature-branch-chain** (PRs encadenados cuando exista repo remoto). Cortes previstos: PR1 diseño+modelo (160994b..d4fccb7), PR2 backend (9b90d70..ae8a1b3+02b560a), PR3 frontend (a738a19), PR4 docs+fixes (de50c4d..5db3a0c).
+- L9 (2026-12-08): remoto creado y cadena armada. Repo `eudysj95/gestion-solicitudes` (PRIVATE — flip con `gh repo edit --visibility public` cuando se pase al evaluador). Estructura: stacked-to-main (sin tracker; cada slice cae en orden en main) con 4 ramas `feat/gestion-solicitudes-0N-*` y 4 PRs encadenados: #5 diseño→main, #6 backend→#5, #7 frontend→#6, #8 docs+fixes→#7. Issues #1–#4 con label `status:approved` vinculados (`Closes #N`), labels `type:*` por PR. Ajuste de cortes vs L8: el fix del schema (02b560a) quedó en el PR #8 por orden real de la historia (vino después del frontend); documentado en los Chain Contexts (PR #6 lo lista como follow-up). Budgets: #5 288/400 ✓, #6 6649/400 size:exception (lockfiles), #7 1419/400 size:exception (commit único), #8 291/400 ✓. Merge order para el usuario: merge #5 con "delete branch" → GitHub retargetea #6 a main → repetir. Commits nuevos en la rama feat: 3a2e84b (gitignore .atl/). Push a main + 4 children hechos.
