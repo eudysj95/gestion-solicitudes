@@ -64,7 +64,7 @@ usuarios 1 ────< solicitudes >──── 1 historial_estados
 
 ## Código de seguimiento (`SOL-2026-000123`)
 
-Decisión: se genera a partir del `id` de la fila: `SOL-{año}-{id con 6 dígitos}`.
+Decisión: se genera a partir del `id` de la fila: `SOL-{año}-{id con 6 dígitos}`, dentro de la MISMA transacción del alta (insert → update del código → fila de historial). La columna es nullable solo porque el `id` no existe antes del insert; el service garantiza que ninguna fila quede sin código.
 
 - No puede duplicarse: deriva de la clave primaria, no hay estado extra ni condiciones de carrera.
 - Alternativa descartada: tabla de contadores por año con `UPDATE ... SELECT` dentro de una transacción. Da correlativo anual real, pero agrega una entidad y complejidad de concurrencia que no hace falta para el volumen del reto.
