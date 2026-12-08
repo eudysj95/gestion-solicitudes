@@ -1,0 +1,83 @@
+provider = "mysql"
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum RolUsuario {
+  ADMIN
+  AGENTE
+}
+
+enum EstadoSolicitud {
+  RECIBIDA
+  EN_PROCESO
+  RESUELTA
+  RECHAZADA
+}
+
+enum CategoriaSolicitud {
+  ACCESO_USUARIOS
+  HARDWARE
+  SOFTWARE
+  RED_INTERNET
+  IMPRESORAS
+}
+
+enum PrioridadSolicitud {
+  BAJA
+  MEDIA
+  ALTA
+}
+
+model Usuario {
+  id           Int               @id @default(autoincrement())
+  email        String            @unique
+  passwordHash String
+  nombre       String
+  rol          RolUsuario        @default(AGENTE)
+  activo       Boolean           @default(true)
+  createdAt    DateTime          @default(now())
+  solicitudes  Solicitud[]
+  historiales  HistorialEstado[]
+
+  @@map("usuarios")
+}
+
+model Solicitud {
+  id                Int                @id @default(autoincrement())
+  codigo            String             @unique
+  titulo            String
+  descripcion       String
+  categoria         CategoriaSolicitud
+  estado            EstadoSolicitud    @default(RECIBIDA)
+  prioridad         PrioridadSolicitud @default(MEDIA)
+  nombreSolicitante String
+  emailSolicitante  String
+  usuarioAsignadoId Int?
+  usuarioAsignado   Usuario?           @relation(fields: [usuarioAsignadoId], references: [id], onDelete: SetNull)
+  historial         HistorialEstado[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@index([estado])
+  @@index([categoria])
+  @@index([emailSolicitante])
+  @@index([createdAt])
+  @@map("solicitudes")
+}
+
+model HistorialEstado {
+  id             Int             @id @default(autoincrement())
+  solicitudId    Int
+  solicitud      Solicitud       @relation(fields: [solicitudId], references: [id], onDelete: Cascade)
+  estadoAnterior EstadoSolicitud?
+  estadoNuevo    EstadoSolicitud
+  usuarioId      Int?
+  usuario        Usuario?        @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+  comentario     String?
+  createdAt      DateTime        @default(now())
+
+  @@index([solicitudId])
+  @@index([createdAt])
+  @@map("historial_estados")
+}
