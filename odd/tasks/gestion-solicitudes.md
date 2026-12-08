@@ -1,0 +1,44 @@
+# Feature: Sistema de Gestión de Solicitudes (reto de entrevista)
+
+Objetivo: app web para registrar y gestionar solicitudes (dominio Soporte de TI) que el usuario pueda explicar en video de 3-5 min + entrevista técnica. Branch: `feat/gestion-solicitudes` (repo local nuevo; push/PR solo con confirmación del usuario; sin remoto no hay cadena de PRs aún). Delivery: `ask-on-risk`; test runner: Vitest + Supertest (backend). Forecast: ~2500-4000 líneas autoreadas → supera 400; estrategia de cadena se decide cuando exista remoto.
+
+## Specs
+
+- S1 (reto, verbatim parcial — texto truncado en almacenamiento): "2. El reto: Sistema de Gestión de Solicitudes" / "Debe desarrollar una aplicación web para registrar y gestionar solicitudes. El modelo es deliberadamen..." [cortado]. Fuente completa del digest: Engram obs-617.
+- S2 (dominio, decisión confirmada obs-618): Soporte de TI (mesa de ayuda). Categorías: Acceso/usuarios, Hardware, Software, Red/Internet, Impresoras.
+- S3 (stack, decisión confirmada obs-618; verbatim: "elijamos el dominio que menos complicaciones tenga tanto para programar como para explicarlo yo, aparte de eso quiero que elijamos las tecnologías que vamos a usar ahí arriba me hablaste de typescript..."): React + Vite + JavaScript (NO TypeScript — documentar decisión en README), Node + Express, MySQL + Prisma, JWT en cookie httpOnly + bcrypt, express-validator, express-rate-limit, helmet, recharts. API desacoplada (Express + SPA React).
+- S4 (arquitectura, decisión confirmada obs-619; verbatim: "si me parece bien, tengo una pregunta, consideras que trabajaremos con mvc?"): arquitectura por capas (routes → controllers → services → Prisma), NO MVC clásico — las vistas viven en React. Soundbite: "API desacoplada con React, arquitectura por capas equivalente a MVC: rutas, controllers, services y modelo Prisma".
+- S5 (auth, decisión confirmada obs-620): registro público sin autenticación para crear solicitudes; panel admin con autenticación (JWT).
+- S6 (código de seguimiento, decisión confirmada obs-620): formato `SOL-2026-000123`.
+- S7 (estados, decisión confirmada obs-620): Recibida, En proceso, Resuelta, Rechazada. Historial de cambios: autor, fecha, de→a.
+- S8 (entidades, del reto): mínimo 3 entidades — solicitudes, historial_estados, usuarios.
+- S9 (seguridad, verbatim): "En el video y en la entrevista técnica posterior se solicitará explicar cómo se mitiga cada una de estas amenazas en el código entregado." → mitigaciones OWASP Top 10 mapeadas y explicables (prioridad de evaluación #1).
+- S10 (extras, verbatim: "5. Elementos valorados adicionalmente • Pruebas automatizadas..."): pruebas automatizadas; valorados además roles, export, Docker, TS, responsive.
+- S11 (entregables, digest obs-617): Git repo + README (instalación, .env.example, decisiones técnicas, mejoras futuras, credenciales admin de prueba), URL desplegada (Vercel/Netlify + Render/Railway/Fly + Neon/Railway), video 3-5 min.
+- S12 (plazo/IA, verbatim parcial: "me mandaron a hacer una aplicación web para medir mis conocimientos y me dieron 4 días, permiten e..." [cortado]): 4 días; IA permitida pero el candidato debe explicar TODO el código en el video + entrevista.
+- SA1 (supuesto): campos de solicitud — título, descripción, categoría, prioridad, nombre_solicitante, email_solicitante.
+- SA2 (supuesto): consulta pública de estado por código de seguimiento.
+- SA3 (supuesto): usuarios del sistema = agentes/admins de la mesa de ayuda (rol: admin | agente).
+- SA4 (supuesto): máquina de estados — Recibida → En proceso → (Resuelta | Rechazada); Recibida → Rechazada. Resuelta y Rechazada son finales.
+
+## Tasks
+
+- T1 | S2,S6,S7,S8,SA1,SA4 | inline | Diseño modelo de datos (ER + schema.prisma) | pendiente
+- T2 | S3,S5,SA2 | inline | Diseño superficie API (rutas, DTOs) | pendiente
+- T3 | S9 | inline | Plan de seguridad mapeado a OWASP | pendiente
+- T4 | S3,S4 | inline | Scaffold backend Express + frontend React/Vite | pendiente
+- T5 | S3,S5,S9 | inline | Auth JWT httpOnly + bcrypt + rate limit + validación | pendiente
+- T6 | S1,S2,S6,S7 | inline | Solicitudes: alta, estados, historial, código de seguimiento | pendiente
+- T7 | S1,S6,SA2 | inline | Formulario público + consulta por tracking | pendiente
+- T8 | S3,S10 | inline | Panel admin + dashboard recharts | pendiente
+- T9 | S10 | inline | Tests auth + endpoints críticos | pendiente
+- T10 | S11 | inline | README + .env.example + config deploy + seed admin | pendiente
+
+## Log
+
+- L1 (petición original del usuario, fragmentos verbatim — el texto completo quedó truncado en el almacenamiento de prompts; digest completo en Engram obs-617):
+  - "hablemos primero antes de programar nada, fui a una entrevista técnica para un puesto de programador, me mandaron a hacer una aplicación web para medir mis conocimientos y me dieron 4 días, permiten e..."
+  - "Ya me pasaron los requerimientos de la aplicación:\n\n2. El reto: Sistema de Gestión de Solicitudes\nDebe desarrollar una aplicación web para registrar y gestionar solicitudes. El modelo es deliberadamen..."
+  - "En el video y en la entrevista técnica posterior se solicitará explicar cómo se mitiga cada una de estas \namenazas en el código entregado.\n5. Elementos valorados adicionalmente\n• Pruebas automatizadas..."
+- L2 (2026-12-08): sesión de planificación sin código (obs-617..621): dominio, stack, arquitectura y handoff confirmados. El usuario pide commits automáticos sin push (push solo con su confirmación; aún no hay repo remoto).
+- L3 (2026-12-08): "listo, ya en pro, arranca" — autorización explícita de implementación con modelo Pro.
