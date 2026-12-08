@@ -23,9 +23,9 @@ Objetivo: app web para registrar y gestionar solicitudes (dominio Soporte de TI)
 
 ## Tasks
 
-- T1 | S2,S6,S7,S8,SA1,SA4 | inline | Diseño modelo de datos (ER + schema.prisma) | pendiente
-- T2 | S3,S5,SA2 | inline | Diseño superficie API (rutas, DTOs) | pendiente
-- T3 | S9 | inline | Plan de seguridad mapeado a OWASP | pendiente
+- T1 | S2,S6,S7,S8,SA1,SA4 | inline | Diseño modelo de datos (ER + schema.prisma) | hecho — 4ef78fa (Risk: none)
+- T2 | S3,S5,SA2 | inline | Diseño superficie API (rutas, DTOs) | hecho — c8ecf7f (Risk: none)
+- T3 | S9 | inline | Plan de seguridad mapeado a OWASP | hecho — d4fccb7 (Risk: none)
 - T4 | S3,S4 | inline | Scaffold backend Express + frontend React/Vite | pendiente
 - T5 | S3,S5,S9 | inline | Auth JWT httpOnly + bcrypt + rate limit + validación | pendiente
 - T6 | S1,S2,S6,S7 | inline | Solicitudes: alta, estados, historial, código de seguimiento | pendiente
@@ -42,3 +42,4 @@ Objetivo: app web para registrar y gestionar solicitudes (dominio Soporte de TI)
   - "En el video y en la entrevista técnica posterior se solicitará explicar cómo se mitiga cada una de estas \namenazas en el código entregado.\n5. Elementos valorados adicionalmente\n• Pruebas automatizadas..."
 - L2 (2026-12-08): sesión de planificación sin código (obs-617..621): dominio, stack, arquitectura y handoff confirmados. El usuario pide commits automáticos sin push (push solo con su confirmación; aún no hay repo remoto).
 - L3 (2026-12-08): "listo, ya en pro, arranca" — autorización explícita de implementación con modelo Pro.
+- L4 (2026-12-08): fase de diseño completa (T1-T3) con Pro según la estrategia acordada. Commits: 160994b (feature doc), 4ef78fa (modelo de datos), c8ecf7f (API), d4fccb7 (seguridad OWASP). Código de seguimiento: derivado del id (`SOL-{año}-{id:06d}`) — tradeoff documentado en docs/data-model.md. Sigue T4 scaffold (el resto puede ir con Flash: boilerplate/UI/README).
