@@ -29,10 +29,10 @@ Objetivo: app web para registrar y gestionar solicitudes (dominio Soporte de TI)
 - T4 | S3,S4 | inline | Scaffold backend Express + frontend React/Vite | hecho — 9b90d70 (Risk: none)
 - T5 | S3,S5,S9 | inline | Auth JWT httpOnly + bcrypt + rate limit + validación | hecho — a4c7a3f (Risk: item 2 auth) — 8 tests
 - T6 | S1,S2,S6,S7 | inline | Solicitudes: alta, estados, historial, código de seguimiento | hecho — ae8a1b3 (Risk: items 2 y 4 — roles + compare-and-set) — 14 tests; suite 22/22
-- T7 | S1,S6,SA2 | inline | Formulario público + consulta por tracking | pendiente
-- T8 | S3,S10 | inline | Panel admin + dashboard recharts | pendiente
-- T9 | S10 | inline | Tests auth + endpoints críticos | pendiente
-- T10 | S11 | inline | README + .env.example + config deploy + seed admin | pendiente
+- T7 | S1,S6,SA2 | inline | Formulario público + consulta por tracking | hecho — a738a19 (Risk: none) — junto con T8 (shell compartido)
+- T8 | S3,S10 | inline | Panel admin + dashboard recharts | hecho — a738a19 (Risk: none)
+- T9 | S10 | inline | Tests auth + endpoints críticos | hecho — a4c7a3f + ae8a1b3 (22/22: auth 7, rate limit 1, solicitudes 14)
+- T10 | S11 | inline | README + .env.example + config deploy + seed admin | hecho — de50c4d (Risk: item 5 delivery: SPA serving en producción) + 02b560a fix schema (datasource) + migración init
 
 ## Log
 
@@ -44,3 +44,4 @@ Objetivo: app web para registrar y gestionar solicitudes (dominio Soporte de TI)
 - L3 (2026-12-08): "listo, ya en pro, arranca" — autorización explícita de implementación con modelo Pro.
 - L4 (2026-12-08): fase de diseño completa (T1-T3) con Pro según la estrategia acordada. Commits: 160994b (feature doc), 4ef78fa (modelo de datos), c8ecf7f (API), d4fccb7 (seguridad OWASP). Código de seguimiento: derivado del id (`SOL-{año}-{id:06d}`) — tradeoff documentado en docs/data-model.md.
 - L5 (2026-12-08): backend implementado (T4-T6). RED observado antes de cada bloque (auth: 7/7 rojos → 7/7 verdes; solicitudes: módulo faltante → 14/14 verdes). Bug de fixture en tests (faltaba `historial: []`) corregido. Decisiones: código de seguimiento asignado en la transacción de alta (columna nullable + UNIQUE); transiciones con compare-and-set (`updateMany` condicional) para carreras entre agentes; rate limit login 10/15min (IPs compartidas de oficina). Diferencial N/A (greenfield). Verificación independiente: al cierre de la feature (un solo verifier para entregas inline).
+- L6 (2026-12-08): frontend completo (T7-T8, commit a738a19 — shell/labels/api compartidos, un solo commit para no dejar la app rota a mitad). T10 (de50c4d): README + docker-compose + SPA serving en producción (smoke test: health ok, fallback SPA ok, 404 JSON en /api). BUG ENCONTRADO Y CORREGIDO (02b560a): el schema.prisma de T1 tenía el bloque `datasource` incompleto (faltaba el header); `prisma validate` lo detectó al generar la migración. Suite 22/22. Forecast acumulado: ~2300 líneas autoreadas (>400) — cadena de PRs pendiente de decidir cuando exista repo remoto. Verificador independiente: lanzado al cierre (items 2 y 4 nombrados en Risk).
