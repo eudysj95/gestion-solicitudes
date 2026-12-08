@@ -10,11 +10,17 @@ export async function crearUsuario({ email, password, nombre, rol }) {
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
-  const user = await prisma.usuario.create({
-    data: { email, passwordHash, nombre, rol: rol || "AGENTE" },
-  });
-
-  return publicUser(user);
+  try {
+    const user = await prisma.usuario.create({
+      data: { email, passwordHash, nombre, rol: rol || "AGENTE" },
+    });
+    return publicUser(user);
+  } catch (err) {
+    if (err.code === "P2002") {
+      throw new ConflictError("El email ya está registrado", "EMAIL_TAKEN");
+    }
+    throw err;
+  }
 }
 
 export async function listarUsuarios() {
