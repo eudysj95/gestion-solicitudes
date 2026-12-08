@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import { config } from "./config.js";
 import { errorHandler, notFound } from "./middleware/error.js";
+import { authRouter } from "./routes/auth.routes.js";
 
 export function createApp() {
   const app = express();
@@ -32,6 +33,8 @@ export function createApp() {
   app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
   });
+
+  app.use("/api/auth", authRouter);
 
   app.use(notFound);
   app.use(errorHandler);
