@@ -2,16 +2,9 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { prisma } from "../db.js";
 import { config } from "../config.js";
+import { AuthError } from "../errors.js";
 
 const JWT_EXPIRES_IN = "8h";
-
-export class AuthError extends Error {
-  constructor(message, status = 401, code = "AUTH_FAILED") {
-    super(message);
-    this.status = status;
-    this.code = code;
-  }
-}
 
 export function publicUser(user) {
   return {

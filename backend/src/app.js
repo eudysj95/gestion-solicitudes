@@ -6,6 +6,7 @@ import rateLimit from "express-rate-limit";
 import { config } from "./config.js";
 import { errorHandler, notFound } from "./middleware/error.js";
 import { authRouter } from "./routes/auth.routes.js";
+import { solicitudesRouter, adminRouter } from "./routes/admin.routes.js";
 
 export function createApp() {
   const app = express();
@@ -35,6 +36,8 @@ export function createApp() {
   });
 
   app.use("/api/auth", authRouter);
+  app.use("/api/solicitudes", solicitudesRouter);
+  app.use("/api/admin", adminRouter);
 
   app.use(notFound);
   app.use(errorHandler);
