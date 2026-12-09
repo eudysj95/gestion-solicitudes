@@ -1,3 +1,10 @@
+/**
+ * PANEL ADMINISTRATIVO (ruta "/admin"): gráficos + bandeja de solicitudes.
+ * Dos requests en paralelo al montar: /admin/stats (recharts) y
+ * /admin/solicitudes. Los filtros (estado, categoría, texto libre) viajan
+ * como query params y los resuelve el SERVIDOR — cada cambio dispara un
+ * refetch (useEffect sobre `filtros`), nunca se filtra en el cliente.
+ */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {

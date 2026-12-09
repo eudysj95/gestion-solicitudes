@@ -1,3 +1,23 @@
+/**
+ * FACTORY DE LA APLICACIÓN EXPRESS (composición del middleware)
+ *
+ * El orden de los `app.use` NO es arbitrario — cada capa se monta antes que
+ * la siguiente por una razón de seguridad o de flujo:
+ *
+ *   1. trust proxy      → detrás de Render, los rate limit y logs usan la IP real
+ *   2. helmet           → cabeceras de seguridad (CSP, X-Frame-Options, etc.)
+ *   3. cors             → solo el origin configurado en CORS_ORIGIN puede leer
+ *                         respuestas con credenciales (cookies)
+ *   4. express.json     → cuerpo limitado a 100kb; NO se parsea urlencoded,
+ *                         lo que obliga a las mutaciones a ser JSON (refuerzo CSRF)
+ *   5. rate limit       → techo global de 300 req/15min en /api
+ *   6. rutas            → auth / solicitudes / admin (cada una con sus guards)
+ *   7. estáticos + SPA  → solo en producción, si existe el build del frontend
+ *   8. notFound/error   → cierre centralizado: nunca se filtran stack traces
+ *
+ * createApp() en vez de app directo → los tests pueden crear la app sin
+ * escuchar puertos (Supertest la maneja en memoria).
+ */
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";

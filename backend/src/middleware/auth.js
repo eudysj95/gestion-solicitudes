@@ -1,3 +1,15 @@
+/**
+ * MIDDLEWARE DE AUTENTICACIÓN Y AUTORIZACIÓN (capa de control de acceso)
+ *
+ * requireAuth  → ¿hay sesión válida? Lee el JWT de la cookie httpOnly,
+ *                lo verifica con el secreto y RECONSULTA el usuario en BD
+ *                (así un usuario desactivado o borrado pierde acceso al
+ *                instante, aunque su token todavía no haya expirado).
+ * requireRole  → ¿tiene permiso para esta operación? Se encadena DESPUÉS
+ *                de requireAuth en las rutas que exigen rol (p. ej. solo
+ *                ADMIN crea usuarios). Todo lo demás en /api/admin exige
+ *                sesión válida (cualquier rol de mesa de ayuda).
+ */
 import jwt from "jsonwebtoken";
 import { config } from "../config.js";
 import { prisma } from "../db.js";

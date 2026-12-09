@@ -1,3 +1,10 @@
+/**
+ * CONFIGURACIÓN CENTRALIZADA (una sola fuente de verdad del env)
+ *
+ * required() hace fall-fast: si falta una variable crítica, la app NO arranca
+ * en lugar de arrancar "a medias" con valores undefined. En producción las
+ * variables viven en Render (dashboard → Environment), nunca en el repo.
+ */
 import dotenv from "dotenv";
 
 dotenv.config();

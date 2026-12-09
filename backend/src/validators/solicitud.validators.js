@@ -1,3 +1,9 @@
+/**
+ * Reglas de validación de solicitudes (borde de la API).
+ * Los enums de categoría/prioridad/estado se listan ACÁ para rechazar
+ * valores fuera de catálogo antes de tocar la BD; en el schema.prisma
+ * vuelven a estar como tipos enum de la base (doble barrido).
+ */
 import { body } from "express-validator";
 
 const CATEGORIAS = ["ACCESO_USUARIOS", "HARDWARE", "SOFTWARE", "RED_INTERNET", "IMPRESORAS"];

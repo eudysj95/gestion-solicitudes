@@ -1,3 +1,8 @@
+/**
+ * Reglas de creación de usuarios (solo las invoca el rol ADMIN).
+ * password acotado a 8–72 caracteres: 8 es el mínimo exigido y 72 es el
+ * límite técnico de bcrypt (trunca el hash más allá de ese largo).
+ */
 import { body } from "express-validator";
 
 export const crearUsuarioRules = [

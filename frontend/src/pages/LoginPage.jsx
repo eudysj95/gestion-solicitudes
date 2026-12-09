@@ -1,3 +1,8 @@
+/**
+ * PÁGINA DE LOGIN (solo agentes). Delega la sesión en useAuth().login():
+ * el éxito setea el contexto y navega a /admin; el error (401, 429 por
+ * rate limit) se muestra inline sin revelar si el email existe o no.
+ */
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth.jsx";

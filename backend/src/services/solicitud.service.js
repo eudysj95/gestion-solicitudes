@@ -1,6 +1,26 @@
+/**
+ * SERVICIO DE SOLICITUDES — EL CORAZÓN DEL DOMINIO
+ *
+ * Aquí vive toda la regla de negocio de la mesa de ayuda:
+ *   - máquina de estados (TRANSICIONES_VALIDAS)
+ *   - código de seguimiento derivado de la PK (generarCodigo)
+ *   - historial auditado en la MISMA transacción que el cambio
+ *   - compare-and-set contra concurrencia entre agentes
+ *   - listado paginado/filtrado server-side
+ *
+ * Los controllers solo traducen HTTP ↔ llamadas a este módulo; nada de
+ * reglas de negocio vive fuera de aquí (ni en la UI, ni en Express).
+ */
 import { prisma } from "../db.js";
 import { NotFoundError, ConflictError } from "../errors.js";
 
+/**
+ * MÁQUINA DE ESTADOS EXPLÍCITA (fuente única de verdad del backend).
+ * RESUELTA y RECHAZADA son estados finales (lista vacía = sin salida).
+ * La UI replica este mapa solo para ocultar opciones inválidas: la
+ * autoridad real es ACÁ — cualquier petición armada a mano que viole
+ * la máquina recibe 409 INVALID_TRANSITION.
+ */
 export const TRANSICIONES_VALIDAS = {
   RECIBIDA: ["EN_PROCESO", "RECHAZADA"],
   EN_PROCESO: ["RESUELTA", "RECHAZADA"],
@@ -8,6 +28,11 @@ export const TRANSICIONES_VALIDAS = {
   RECHAZADA: [],
 };
 
+// Correlativo derivado de la clave primaria: no necesita tabla de
+// contadores ni bloqueo, y el UNIQUE de la columna impide duplicados.
+// Tradeoff documentado (README + docs/data-model.md): el número es
+// secuencial, así que un código conocido permite iterar vecinos — el
+// rate limit global y el formato pedido por el reto acotan el riesgo.
 export function generarCodigo(id, fecha = new Date()) {
   return `SOL-${fecha.getFullYear()}-${String(id).padStart(6, "0")}`;
 }
@@ -49,6 +74,8 @@ function historialAdmin(h) {
   };
 }
 
+// Acepta tanto `prisma` como un cliente de transacción (`tx`), por eso el
+// detalle se puede leer dentro de cambiarEstado() sin abrir otra conexión.
 async function detalleCon(db, id) {
   const solicitud = await db.solicitud.findUnique({
     where: { id },
@@ -70,6 +97,9 @@ async function detalleCon(db, id) {
 }
 
 export async function crearSolicitud(datos) {
+  // Alta en una ÚNICA transacción: la solicitud nace con su código y su
+  // primera entrada de historial juntos. Si algo falla a mitad, nada queda
+  // a medias (atomicidad) y no puede existir solicitud sin historial.
   return prisma.$transaction(async (tx) => {
     const creada = await tx.solicitud.create({
       data: {
@@ -123,6 +153,9 @@ export async function obtenerPublica(codigo) {
   };
 }
 
+// Listado del panel admin: filtros, búsqueda y paginación resueltos en el
+// SERVIDOR (nunca se descargan todas las filas para filtrar en el cliente).
+// pageSize se recorta en el controller a un máximo de 100.
 export async function listarSolicitudes({ estado, categoria, q, page = 1, pageSize = 20 }) {
   const where = {};
   if (estado) where.estado = estado;
@@ -154,6 +187,14 @@ export async function obtenerDetalle(id) {
 }
 
 export async function cambiarEstado(id, estadoNuevo, usuarioId, comentario = null) {
+  // Transición CONCURRENTE-A-SEGURA (compare-and-set):
+  // 1. se lee el estado actual,
+  // 2. se valida contra la máquina de estados,
+  // 3. el UPDATE lleva `where: { id, estado: <estado leído> }` — si otro agente
+  //    cambió el estado entre el paso 1 y el 3, el WHERE no matchea,
+  //    count === 0 y se responde 409 en vez de pisar el cambio ajeno.
+  // El historial se escribe en la MISMA transacción: nunca puede quedar
+  // un estado sin su entrada de auditoría.
   return prisma.$transaction(async (tx) => {
     const solicitud = await tx.solicitud.findUnique({ where: { id } });
     if (!solicitud) throw new NotFoundError("Solicitud no encontrada");

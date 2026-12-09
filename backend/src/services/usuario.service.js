@@ -1,3 +1,7 @@
+/**
+ * SERVICIO DE USUARIOS (gestión del personal de la mesa de ayuda)
+ * Solo lo invoca el rol ADMIN (ver requireRole en admin.routes.js).
+ */
 import bcrypt from "bcrypt";
 import { prisma } from "../db.js";
 import { ConflictError } from "../errors.js";
@@ -16,6 +20,9 @@ export async function crearUsuario({ email, password, nombre, rol }) {
     });
     return publicUser(user);
   } catch (err) {
+    // Carrera entre dos altas simultáneas con el mismo email: la UNIQUE de
+    // la BD dispara P2002 aunque el check anterior no lo haya visto.
+    // Se mapea al mismo 409 en vez de dejar explotar un 500.
     if (err.code === "P2002") {
       throw new ConflictError("El email ya está registrado", "EMAIL_TAKEN");
     }

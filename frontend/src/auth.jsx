@@ -1,3 +1,11 @@
+/**
+ * CONTEXTO DE SESIÓN (React Context)
+ *
+ * Al montar, llama GET /auth/me: si la cookie httpOnly sigue válida el
+ * backend devuelve el usuario y la sesión "revive" sin pedir credenciales
+ * de nuevo (recargar la pestaña no desloguea). Si no hay cookie o expiró,
+ * user queda en null y RutaAdmin redirige a /login.
+ */
 import { createContext, useContext, useEffect, useState } from "react";
 import { api } from "./api.js";
 

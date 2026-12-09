@@ -1,3 +1,12 @@
+/**
+ * RUTAS DE AUTENTICACIÓN  →  montadas en /api/auth
+ *   POST /login   (rate limit propio: 10 intentos / 15 min por IP)
+ *   POST /logout
+ *   GET  /me      (requiere sesión; la usa la UI al cargar para restaurarla)
+ *
+ * El rate limit del login es más estricto que el global a propósito:
+ * es el endpoint que protege contra fuerza bruta.
+ */
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { loginRules } from "../validators/auth.validators.js";

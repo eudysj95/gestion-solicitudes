@@ -1,3 +1,11 @@
+/**
+ * ARBOL DE RUTAS (React Router) + guardia de rutas admin.
+ *
+ * RutaAdmin es la barrera del FRONTEND: mientras /auth/me responda
+ * "cargando" no decide nada; sin usuario redirige a /login. Es comodidad
+ * de UX — la seguridad real la pone el backend (requireAuth responde 401
+ * a cualquier llamada directa a /api/admin sin sesión).
+ */
 import { Routes, Route, Link, Navigate } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
 import PublicForm from "./pages/PublicForm.jsx";

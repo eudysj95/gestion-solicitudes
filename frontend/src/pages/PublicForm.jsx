@@ -1,3 +1,10 @@
+/**
+ * PÁGINA PÚBLICA — alta de solicitudes (ruta "/", sin autenticación).
+ * Flujo: submit → POST /api/solicitudes → se muestra el código de
+ * seguimiento (SOL-YYYY-NNNNNN) con enlace a su consulta de estado.
+ * El botón de envío se deshabilita mientras hay un request en curso
+ * (evita doble alta por doble clic).
+ */
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api.js";

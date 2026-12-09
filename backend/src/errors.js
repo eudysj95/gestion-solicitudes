@@ -1,3 +1,11 @@
+/**
+ * JERARQUÍA DE ERRORES DE DOMINIO
+ *
+ * Los services "lanzan" estas clases (sin saber de HTTP); el errorHandler
+ * central las traduce a status + JSON. Cada subclase fija su código de
+ * respuesta para que la UI pueda reaccionar (EMAIL_TAKEN, INVALID_TRANSITION…)
+ * sin depender del texto del mensaje.
+ */
 export class AppError extends Error {
   constructor(message, status, code) {
     super(message);

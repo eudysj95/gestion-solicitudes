@@ -1,3 +1,10 @@
+/**
+ * PUNTO DE ENTRADA DEL FRONTEND. Orden de providers (importa):
+ *   BrowserRouter → define las rutas
+ *     AuthProvider → el contexto de sesión debe envolver a App porque
+ *                    App y sus páginas lo consumen con useAuth()
+ *       App        → header + rutas
+ */
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";

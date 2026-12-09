@@ -1,3 +1,8 @@
+/**
+ * DICCIONARIO DE PRESENTACIÓN: enums del dominio (que viajan en inglés
+ * mayúsculo desde la API) → texto legible en la UI. Centralizarlo acá
+ * evita que "EN_PROSCESO" mal escrito aparezca en tres componentes.
+ */
 export const ETIQUETAS_ESTADO = {
   RECIBIDA: "Recibida",
   EN_PROCESO: "En proceso",

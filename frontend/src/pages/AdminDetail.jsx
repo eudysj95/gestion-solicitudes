@@ -1,3 +1,12 @@
+/**
+ * DETALLE DE SOLICITUD (ruta "/admin/solicitudes/:id"): historial,
+ * asignación de agente y cambio de estado.
+ *
+ * El mapa TRANSICIONES de abajo es un ESPEJO del backend (solo UX: el
+ * select ofrece únicamente los estados legales para el estado actual).
+ * La autoridad es TRANSICIONES_VALIDAS en solicitud.service.js — una
+ * petición armada a mano que viole la máquina recibe 409 del servidor.
+ */
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api.js";

@@ -1,3 +1,9 @@
+/**
+ * PUENTE entre express-validator y el resto del pipeline.
+ * Las reglas de cada endpoint viven en validators/; esta función solo
+ * recolecta los errores y, si los hay, responde 400 sin llegar nunca
+ * al controller (el borde valida, el service confía en datos ya saneados).
+ */
 import { validationResult } from "express-validator";
 
 export function validate(req, res, next) {

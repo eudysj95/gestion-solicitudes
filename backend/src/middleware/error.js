@@ -1,3 +1,14 @@
+/**
+ * CIERRE CENTRAL DE ERRORES (últimos middleware antes de responder)
+ *
+ * - notFound: 404 genérico para cualquier ruta no montada (sin revelar
+ *   qué sí existe).
+ * - errorHandler: en producción responde "Error interno del servidor" para
+ *   los 500 y NUNCA adjunta `details` ni stack traces; en desarrollo sí
+ *   muestra detalles para depurar. Los errores de dominio (status < 500)
+ *   sí conservan su mensaje: son mensajes pensados para el usuario final.
+ * - entity.parse.failed → cuerpo que no era JSON válido (400 controlado).
+ */
 import { config } from "../config.js";
 
 export function notFound(req, res) {

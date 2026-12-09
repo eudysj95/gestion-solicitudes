@@ -1,3 +1,9 @@
+/**
+ * PÁGINA PÚBLICA — consulta por código (rutas "/seguimiento" y
+ * "/seguimiento/:codigo"). La URL es compartible: el useEffect reconsulta
+ * cada vez que cambia :codigo. La API pública devuelve solo lo necesario
+ * (sin emails ni descripción) — ver historialPublico en el service.
+ */
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { api } from "../api.js";

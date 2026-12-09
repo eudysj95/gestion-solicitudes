@@ -1,3 +1,7 @@
+/**
+ * CONTROLLER DE USUARIOS — protegido en la ruta por requireRole("ADMIN")
+ * (ver routes/admin.routes.js). Delega en services/usuario.service.js.
+ */
 import * as usuarioService from "../services/usuario.service.js";
 
 export async function listar(req, res, next) {

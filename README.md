@@ -65,7 +65,7 @@ npm test
 | TypeScript | A propósito, JavaScript | Equilibrio entre simplicidad y velocidad de desarrollo para el plazo del reto. Se documenta como decisión consciente; el modelo de datos y la validación en runtime cubren parte de lo que daría el tipado estático. |
 | Gráficos | `recharts` | Para el dashboard de solicitudes por estado/categoría/mes. |
 
-La lista completa de mitigaciones OWASP está en [`docs/security-owasp.md`](docs/security-owasp.md) y el modelo de datos en [`docs/data-model.md`](docs/data-model.md). La superficie de la API está en [`docs/api-surface.md`](docs/api-surface.md).
+La lista completa de mitigaciones OWASP está en [`docs/security-owasp.md`](docs/security-owasp.md), el modelo de datos en [`docs/data-model.md`](docs/data-model.md) y la superficie de la API en [`docs/api-surface.md`](docs/api-surface.md). Para recorrer el código archivo por archivo (guía de estudio), ver [`docs/recorrido-codigo.md`](docs/recorrido-codigo.md).
 
 ## Estructura
 
@@ -97,6 +97,6 @@ docs/              modelo de datos, API, seguridad OWASP
 - Soft delete / archivado de solicitudes con rol ADMIN.
 - Notificaciones por email al cambiar de estado.
 - Filtros por fecha y exportación CSV.
-- Paginación, búsqueda y filtrado de solicitudes en el servidor (hoy el panel lista todo).
+- Controles de páginas en la bandeja admin (filtros, búsqueda y paginación ya se resuelven en el server — `page`/`pageSize` con tope de 100 —; falta la UI de navegación entre páginas).
 - Refresh token y rotación de sesión.
 - Tests end-to-end con base de datos real (Testcontainers).
