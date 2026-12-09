@@ -1,62 +1,149 @@
-# Recorrido del código — guía de estudio
+# Recorrido del código — guía de estudio (en lenguaje simple)
 
-Guía para entender **cada archivo** antes de grabar el video y de ir a la entrevista. Orden recomendado: primero el viaje de una petición por el backend, después el frontend. Los números de función/ámbito son más estables que los de línea: buscá por nombre.
+Esta guía explica el proyecto **sin jerga técnica** a propósito: primero la idea, después el nombre técnico. Así puedes entenderlo, explicarlo en el video y, si en la entrevista suena una palabra rara, tenerla mapeada.
 
-Compañeros de lectura: [`api-surface.md`](api-surface.md) (superficie HTTP), [`data-model.md`](data-model.md) (modelo de datos) y [`security-owasp.md`](security-owasp.md) (mitigaciones mapeadas).
+Compañeros de lectura (más técnicos, para consulta): [`api-surface.md`](api-surface.md), [`data-model.md`](data-model.md), [`security-owasp.md`](security-owasp.md).
 
-## 1. El viaje de una petición (backend) — orden de lectura
+---
 
-| # | Archivo | Qué hace | Qué tenés que poder explicar |
-|---|---------|----------|------------------------------|
-| 1 | `backend/src/server.js` | Punto de entrada: crea la app y hace `listen` | Por qué `createApp()` es una factory (los tests la usan sin puerto) |
-| 2 | `backend/src/config.js` | Lee y exige las variables de entorno | `required()` = fail-fast: sin `DATABASE_URL` la app no arranca |
-| 3 | `backend/src/app.js` | **Cadena de middleware completa** | El ORDEN: helmet → cors → json (100kb, sin urlencoded) → rate limit → rutas → estáticos/SPA → errores. Qué aporta cada uno |
-| 4 | `backend/src/db.js` | Singleton de PrismaClient | Por qué Prisma = consultas parametrizadas (anti inyección SQL) |
-| 5 | `backend/src/routes/auth.routes.js` | Endpoints `/api/auth` | Rate limit propio del login: 10 intentos/15min (fuerza bruta) |
-| 6 | `backend/src/routes/admin.routes.js` | **Mapa de rutas público + admin** | Qué es público (alta, tracking) y qué exige sesión; dónde entra `requireRole("ADMIN")` |
-| 7 | `backend/src/validators/*.js` | Reglas express-validator por endpoint | Validación EN EL BORDE: el controller nunca ve datos crudos. Email → lowercase. password 8–72 (límite bcrypt) |
-| 8 | `backend/src/middleware/validate.js` | Recolecta errores de express-validator → 400 | Por qué `next()` no se llama si hay errores |
-| 9 | `backend/src/middleware/auth.js` | `requireAuth` + `requireRole` | JWT de cookie → `jwt.verify` con el secreto → **reconsulta el usuario en BD** (así un usuario desactivado pierde acceso al instante) |
-| 10 | `backend/src/controllers/*.js` | Traducen HTTP ↔ service | Patrón `try/catch → next(err)`; `idDeParams` (NaN → 404, no 500); clamps de `page`/`pageSize` |
-| 11 | `backend/src/errors.js` | Jerarquía `AppError` → `AuthError`/`NotFoundError`/`ConflictError` | Los services lanzan errores de dominio; el errorHandler los traduce a status |
-| 12 | `backend/src/services/auth.service.js` | Login, JWT, `publicUser` | **`DUMMY_HASH`**: timing attack (siempre corre `bcrypt.compare`, haya usuario o no). Cookie httpOnly: el token nunca está en el body |
-| 13 | `backend/src/services/solicitud.service.js` | **El corazón del dominio** | Ver sección 3 abajo |
-| 14 | `backend/src/services/usuario.service.js` | Alta/listado de agentes | Carrera de emails: check previo + `P2002` → 409 (no 500) |
-| 15 | `backend/src/middleware/error.js` | 404 genérico + errorHandler central | En producción: 500 → mensaje genérico, sin `details` ni stack |
-| 16 | `backend/prisma/schema.prisma` | Modelo de datos (enums, relaciones, índices) | Por qué `onDelete: SetNull` en asignación y `Cascade` en historial. Índices en los campos filtrados |
+## 1. El proyecto en 5 frases
 
-## 2. El frontend — orden de lectura
+1. Cualquier persona entra a la web y registra un pedido de soporte (impresora rota, acceso bloqueado, etc.).
+2. Al enviarlo recibe un código tipo `SOL-2026-000001` para consultar el estado después, **sin crear cuenta**.
+3. Los agentes de la mesa de ayuda se loguean y ven un panel con gráficos y la lista de pedidos.
+4. Cada pedido pasa por estados (Recibida → En proceso → Resuelta o Rechazada) y **cada cambio queda anotado**: quién lo hizo, cuándo y un comentario.
+5. Hay dos piezas: la **API** (el cerebro, en Render) y la **web** (la cara, en Netlify); hablan por HTTP y todo queda en una base de datos PostgreSQL.
 
-| # | Archivo | Qué hace | Qué tenés que poder explicar |
-|---|---------|----------|------------------------------|
-| 1 | `frontend/src/main.jsx` | Monta React con sus providers | Orden: BrowserRouter → AuthProvider → App |
-| 2 | `frontend/src/api.js` | Cliente fetch único | Rutas relativas `/api` (Netlify proxya → mismo origen → cookies sin CORS); `credentials: "include"`; errores normalizados a `Error(message)` |
-| 3 | `frontend/src/auth.jsx` | Contexto de sesión | Al montar llama `/auth/me`: recargar la pestaña **no desloguea** mientras la cookie viva |
-| 4 | `frontend/src/App.jsx` | Rutas + `RutaAdmin` | La guardia del frontend es UX; la seguridad real es `requireAuth` del backend (un curl a `/api/admin` sin cookie recibe 401) |
-| 5 | `frontend/src/labels.js` | Enums → texto legible | Por qué no se hardcodean strings en cada página |
-| 6 | `frontend/src/pages/PublicForm.jsx` | Alta pública | Doble clic deshabilita el botón (evita doble alta) |
-| 7 | `frontend/src/pages/TrackPage.jsx` | Consulta por código | URL compartible: `useEffect` reconsulta ante cada cambio de `:codigo` |
-| 8 | `frontend/src/pages/LoginPage.jsx` | Login de agentes | El error se muestra sin decir si el email existe |
-| 9 | `frontend/src/pages/AdminDashboard.jsx` | Gráficos (recharts) + bandeja | Filtros como query params → **refetch al server**, nunca filtrado en el cliente |
-| 10 | `frontend/src/pages/AdminDetail.jsx` | Detalle, historial, cambio de estado | El `TRANSICIONES` local es un espejo para la UX; la autoridad está en el backend |
+---
 
-## 3. Los 5 temas obligatorios (los preguntan sí o sí)
+## 2. La historia de una solicitud (de la pantalla a la base de datos)
 
-1. **Máquina de estados + auditoría atómica** — `solicitud.service.js`: `TRANSICIONES_VALIDAS` define lo legal; `crearSolicitud` y `cambiarEstado` escriben solicitud e historial en la **misma transacción** (no puede existir cambio sin historial).
-2. **Concurrencia entre agentes (compare-and-set)** — `cambiarEstado`: el `updateMany` lleva `where: { id, estado: <leído> }`. Si otro agente cambió primero, `count === 0` → 409 `CONCURRENT_MODIFICATION` en vez de pisar el cambio. Hay un test que cubre la carrera.
-3. **Sesión: JWT en cookie httpOnly** — `auth.controller.js` (`cookieOptions`) + `auth.service.js`. Capas CSRF: `SameSite=Lax` + CORS solo con el origin del front + body JSON obligatorio (sin urlencoded). En el video decí explícitamente que no hay token CSRF clásico y por qué estas capas lo reemplazan.
-4. **Fuerza bruta y timing** — rate limit 10/15min en login (testeado con 429), 20/15min en el formulario público, 300/15min globales; `DUMMY_HASH` contra enumeración de emails por tiempo de respuesta.
-5. **Validación por capas** — validators en el borde → service con reglas de negocio → Prisma con tipos enum + UNIQUE. La UI replica reglas solo para UX, nunca es la autoridad.
+Este es el recorrido que puedes narrar en el video. Cada paso dice **qué pasa** y **en qué archivo vive**.
 
-## 4. Narración de un ciclo completo (esqueleto para el video)
+**Paso 1 — El formulario** (`frontend/src/pages/PublicForm.jsx`)
+La persona llena título, descripción, categoría, prioridad, nombre y email, y le pega a un botón. Mientras el pedido viaja, el botón queda deshabilitado (evita doble envío).
 
-1. **Alta pública**: `PublicForm` → `POST /api/solicitudes` → validator → `crearSolicitud` (transacción: crear + código `SOL-2026-000001` + historial) → la UI muestra el código.
-2. **Consulta**: ciudadano entra a `/seguimiento/SOL-...` → `GET track` → el service devuelve estado + historial **sin datos sensibles** (`historialPublico`).
-3. **Panel**: agente se loguea (`login` con bcrypt + cookie httpOnly) → `RutaAdmin` llama `/auth/me` → dashboard pide `stats` y `solicitudes` con filtros.
-4. **Gestión**: en el detalle, transición `RECIBIDA → EN_PROCESO` → validator → máquina de estados → updateMany con CAS → historial con autor y comentario → el gráfico del dashboard refleja el cambio.
+**Paso 2 — El control en la puerta** (`backend/src/validators/`, activado desde `app.js`)
+Antes de que el pedido entre de verdad, se revisa en la entrada: que el título tenga sentido, que el email sea un email, que la categoría exista. Si algo está mal, se devuelve el papel con el error (400) y el pedido **no llega nunca** al despacho.
 
-## 5. Dónde practicar antes del video
+**Paso 3 — El recepcionista** (`backend/src/controllers/solicitud.controller.js`)
+No decide nada: recibe la petición, le quita los adornos (por ejemplo, convierte el `id` que viene en la URL a número) y le pasa el trabajo al experto.
 
-- `npm test` en `backend/` (24 tests): la suite es el mapa ejecutable de auth, rate limit, alta, tracking, máquina de estados (incluida la carrera) y permisos.
-- Cambiá un `TRANSICIONES_VALIDAS` a mano y mirá cómo el test de la máquina falla — así interiorizás dónde vive la regla.
-- `docs/security-owasp.md` es tu guion de seguridad: cada control tiene su archivo y función.
+**Paso 4 — El experto con el reglamento** (`backend/src/services/solicitud.service.js`, **el archivo más importante del backend**)
+Aquí viven las reglas de negocio:
+- se crea el pedido **y** su código de seguimiento **y** su primera anotación de historial **juntos, en una sola transacción**. Analogía: una transferencia bancaria — o se hacen las dos cosas o no se hace ninguna. Nunca queda un pedido sin historial.
+
+**Paso 5 — El archivero** (`backend/src/db.js` + `backend/prisma/schema.prisma`)
+Prisma es el bibliotecario: escribe y lee fichas en PostgreSQL **sin dejar que nadie meta instrucciones raras en las consultas**. Lo que tú escribas en un campo entra en un "casillero", nunca se pega al texto de la consulta. Por eso no hay forma de inyección SQL.
+
+**Y después, el lado de los agentes** (`LoginPage.jsx` → `auth.jsx` → `AdminDashboard.jsx`)
+El agente se loguea → el servidor le entrega una **credencial guardada en una cookie especial** → la web la usa para pedir sus datos → el panel pide los gráficos y la lista. Si alguien intenta entrar a `/api/admin` sin credencial, el vigilante responde 401.
+
+---
+
+## 3. Archivos — quién es quién (en criollo)
+
+### Backend (el cerebro)
+
+| Archivo | Su rol | Qué debes explicar |
+|---------|--------|--------------|
+| `server.js` | Prende las luces | El único archivo que abre el puerto de escucha |
+| `config.js` | La lista de llaves | Exige las variables de entorno; sin ellas la app ni arranca (mejor fallar al principio que a mitad del camino) |
+| `app.js` | **El plano del edificio** | El orden de las puertas por las que pasa cada petición: seguridad primero (helmet, CORS), después límites, después rutas, y al final los errores |
+| `db.js` | El teléfono al archivero | Una sola conexión a Prisma para toda la app |
+| `routes/` | El letrero de direcciones | Qué URL va a qué cuarto, y con qué permisos (¿público, con sesión, solo ADMIN?) |
+| `validators/` | El control en la puerta | Las reglas de cada formulario, antes de tocar nada |
+| `middleware/auth.js` | El vigilante con lista de invitados | Revisa la credencial **y** vuelve a mirar en la base: si desactivaron al usuario, pierde el acceso al instante, aunque su credencial aún no haya vencido |
+| `middleware/error.js` | El comunicado oficial | Si algo explota, en producción se responde "error interno" sin detallar nada (los detalles solo en desarrollo) |
+| `controllers/` | Recepcionistas | Traducen HTTP y delegan; no deciden reglas de negocio |
+| `services/auth.service.js` | El proceso de credenciales | bcrypt para contraseñas, JWT para la sesión, y el truco del `DUMMY_HASH` (ver tema 4) |
+| `services/solicitud.service.js` | **El reglamento de la mesa de ayuda** | Máquina de estados, códigos de seguimiento, historial y concurrencia |
+| `services/usuario.service.js` | El alta de personal | Crea agentes; si dos intentan registrar el mismo email a la vez, responde "ya existe" en vez de romperse |
+| `errors.js` | Los códigos de error | Cada tipo de fallo con su número (401, 404, 409) y su código para que la web reaccione |
+| `prisma/schema.prisma` | El plano del archivero | Las tablas, sus columnas y relaciones |
+
+### Frontend (la cara)
+
+| Archivo | Su rol |
+|---------|--------|
+| `main.jsx` | Prende la web y monta sus capas: rutas → sesión → app |
+| `api.js` | **El único teléfono** con el backend. Si una página hiciera sus propios `fetch`, las respuestas y errores se manejarían distinto en cada lado |
+| `auth.jsx` | La sesión en pantalla. Al abrir la web llama a `/auth/me`: si la cookie sigue válida, "recuerda" quién eres sin volver a pedir contraseña |
+| `App.jsx` | El plano de la web: qué pantalla va en cada URL + la guardia del panel (sin sesión → te manda al login) |
+| `labels.js` | Diccionario: convierte `EN_PROCESO` en "En proceso" en un solo lugar |
+| `pages/PublicForm.jsx` | La ventanilla pública |
+| `pages/TrackPage.jsx` | La consulta por código (URL compartible) |
+| `pages/LoginPage.jsx` | La puerta de los agentes |
+| `pages/AdminDashboard.jsx` | El panel: gráficos + lista con filtros (los filtros los aplica el servidor, no el navegador) |
+| `pages/AdminDetail.jsx` | El detalle de un pedido: historial, asignación y cambio de estado |
+
+---
+
+## 4. Los 5 temas que van a preguntar — explicados en simple
+
+### Tema 1 — Que nadie engañe a la base de datos (inyección SQL)
+**En criollo:** antes, si escribías algo como `x' OR '1'='1` en un campo, podías convencer a la base de que todo era verdadero. Acá eso es imposible: Prisma arma cada consulta con casilleros y lo que tú escribas **entra en un casillero**, nunca se convierte en parte de la instrucción.
+**Dónde vive:** `db.js` (todo el acceso a datos usa Prisma; no hay una sola consulta escrita a mano en todo el proyecto).
+**Para el video:** "No existe concatenación de strings en ninguna consulta; Prisma los parametriza."
+
+### Tema 2 — Las contraseñas no se guardan, se "huellan" (hash)
+**En criollo:** la contraseña nunca se almacena; se transforma en una huella irreversible. Para validar, se transforma tu intento y se comparan huellas. Además, si el email no existe, **igual se compara contra una huella falsa** — así nadie puede descubrir emails midiendo cuánto tarda el servidor.
+**Dónde vive:** `services/auth.service.js` (bcrypt + `DUMMY_HASH`).
+**Para el video:** "Siempre se ejecuta la misma operación, haya usuario o no: sin canal de tiempo no hay enumeración de emails."
+
+### Tema 3 — La sesión: una credencial que el JavaScript no puede leer (cookie httpOnly + CSRF)
+**En criollo:** al loguearte te dan una credencial guardada en una **cookie que solo el navegador maneja** — el código de la página (y por lo tanto un ataque XSS) no puede leerla. Esa cookie viene con tres candados:
+- **HttpOnly**: el JavaScript no la ve.
+- **SameSite**: el navegador no la presta cuando estás en un sitio ajeno (eso ya bloquea la mayoría de los ataques CSRF).
+- **CORS + JSON obligatorio**: el servidor solo acepta pedidos desde la dirección de nuestra web, y solo acepta cuerpos JSON (un formulario malicioso de otro sitio no sabe mandar eso).
+**En criollo honesto:** no usamos un "token CSRF" en cada formulario, porque estas tres capas lo reemplazan — **dilo explícitamente en el video**, no lo dejes para que lo encuentren.
+**Dónde vive:** `controllers/auth.controller.js` (`cookieOptions`) y `app.js` (CORS).
+
+### Tema 4 — Que nadie fuerce la puerta (rate limit)
+**En criollo:** es la máquina de fichas: 10 intentos de login cada 15 minutos por IP (testeado con un test que espera el 429), 20 pedidos públicos cada 15 minutos, y 300 peticiones generales cada 15 minutos.
+**Dónde vive:** `routes/auth.routes.js`, `routes/admin.routes.js`, `app.js`.
+
+### Tema 5 — Que dos agentes no se pisen el trabajo (concurrencia)
+**En criollo:** si dos agentes abren el mismo pedido a la vez y ambos le dan "En proceso → Resuelta", el segundo no debe pisar silenciosamente al primero. El cambio se hace con **"solo aplica si el estado sigue siendo el que yo leí"**: si alguien cambió primero, el servidor responde "fue modificado por otro usuario, recarga e intenta de nuevo". Y el historial se escribe en la misma operación: **nunca existe un cambio sin su anotación**.
+**Dónde vive:** `services/solicitud.service.js` (`cambiarEstado` + `TRANSICIONES_VALIDAS`). Hay un test que simula exactamente esa carrera.
+**Analogía de semáforo:** la máquina de estados es un semáforo — no te puedes poner en verde saltando el amarillo, y en rojo ya no hay movimiento.
+
+---
+
+## 5. Glosario: si suena esta palabra en la entrevista, es esto
+
+| Palabra técnica | En una frase |
+|-----------------|--------------|
+| **Middleware** | Las puertas por las que pasa cada petición antes de llegar a su destino; cada puerta hace una revisión |
+| **Endpoint** | Una dirección con la que la web habla con el cerebro (una URL + un método como GET o POST) |
+| **ORM** | Un traductor entre el código y la base de datos (Prisma es el nuestro) |
+| **JWT** | Un boleto firmado con fecha de vencimiento que dice "quien presenta esto es el usuario X" |
+| **Transacción** | Hacer dos cosas juntas o no hacer ninguna (como una transferencia bancaria) |
+| **Rate limit** | Tope de intentos por período de tiempo (la máquina de fichas) |
+| **SPA** | Una página que cambia de vista sin recargar todo (nuestra React) |
+| **CORS** | El portero que solo deja responder a las direcciones de la lista |
+| **Comparar y fijar (compare-and-set)** | "Solo escribo si lo que hay sigue siendo lo que leí" — evita que dos personas pisen el mismo dato |
+
+---
+
+## 6. Orden de lectura recomendado (si tienes poco tiempo)
+
+**Backend** — sigue una petición de punta a punta:
+`server.js` → `config.js` → **`app.js`** → `db.js` → `routes/` → `validators/` → `middleware/auth.js` → `controllers/` → `errors.js` → `services/auth.service.js` → **`services/solicitud.service.js`** → `middleware/error.js` → `prisma/schema.prisma`
+
+**Frontend** — sigue la sesión del usuario:
+`main.jsx` → **`api.js`** → `auth.jsx` → `App.jsx` → `labels.js` → `pages/` (de la pública a la del panel)
+
+**Con poco tiempo, lee solo3 archivos completos:** `app.js` (cómo entra todo), `services/solicitud.service.js` (dónde vive el negocio) y `api.js` + `auth.jsx` (cómo habla la web con el cerebro).
+
+---
+
+## 7. Esqueleto para el video (30 segundos por escena)
+
+1. **Alta pública**: "La persona llena el formulario; el servidor valida en la puerta, crea la solicitud con su código y su historial en una sola transacción, y le devuelve el código."
+2. **Consulta**: "Con el código, cualquiera ve el estado y el historial — sin datos sensibles como email o descripción."
+3. **Login**: "El agente se autentica con bcrypt; el servidor responde con una cookie httpOnly que el JavaScript no puede leer."
+4. **Panel**: "Ve gráficos y la bandeja; los filtros los resuelve el servidor, no el navegador."
+5. **Gestión**: "Cambia el estado; la máquina de estados valida, el cambio es a prueba de carreras entre agentes y el historial queda anotado en la misma transacción."
+
+**Práctica previa:** `npm test` en `backend/` (24 tests) es el mapa ejecutable de todo lo anterior — autenticación, rate limit, alta, tracking, la carrera entre agentes y los permisos.
