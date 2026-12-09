@@ -1,0 +1,17 @@
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "frontend/dist"
+
+# Proxy de la API al backend de Render (mismo origen para el navegador:
+# las cookies httpOnly viajan sin CORS)
+[[redirects]]
+  from = "/api/*"
+  to = "https://solicitudes-api-4i3x.onrender.com/api/:splat"
+  status = 200
+
+# SPA fallback para rutas de React Router
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

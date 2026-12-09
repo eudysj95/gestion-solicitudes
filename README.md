@@ -87,8 +87,8 @@ docs/              modelo de datos, API, seguridad OWASP
 
 ## Despliegue
 
-- **Backend** (Render / Railway / Fly): build `npm install && npx prisma generate && npx prisma migrate deploy`, start `npm start`. Variables: las de `.env.example`. En producción `NODE_ENV=production` (cookies `secure`) y `CORS_ORIGIN` con el dominio del frontend.
-- **Frontend** (Vercel / Netlify): build `npm run build`, salida `dist/`. Redirigir `/api/*` al backend.
+- **Frontend**: https://gestion-solicitudes-233.netlify.app (Netlify). Build desde `netlify.toml` (`base = frontend`); `/api/*` se proxya al backend con status 200 (mismo origen para el navegador → las cookies `httpOnly` viajan sin CORS) y fallback SPA para React Router.
+- **Backend**: https://solicitudes-api-4i3x.onrender.com (Render, Virginia). Build `npm install && npx prisma generate && npx prisma migrate deploy && npm run seed` (el seed es idempotente), start `npm start`. Variables: las de `.env.example` más `NODE_ENV=production`. Plan free: el servicio se suspende a los 15 min sin tráfico y el Postgres expira a los 30 días.
 - La app sirve el build del frontend desde Express en producción (SPA fallback), por lo que también puede desplegarse como una sola unidad.
 
 ## Mejoras futuras

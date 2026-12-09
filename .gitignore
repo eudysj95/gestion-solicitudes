@@ -6,3 +6,6 @@ build/
 .DS_Store
 coverage/
 .atl/
+
+# Local Netlify folder
+.netlify
