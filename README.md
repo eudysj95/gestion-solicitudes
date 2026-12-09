@@ -97,5 +97,6 @@ docs/              modelo de datos, API, seguridad OWASP
 - Soft delete / archivado de solicitudes con rol ADMIN.
 - Notificaciones por email al cambiar de estado.
 - Filtros por fecha y exportación CSV.
+- Paginación, búsqueda y filtrado de solicitudes en el servidor (hoy el panel lista todo).
 - Refresh token y rotación de sesión.
 - Tests end-to-end con base de datos real (Testcontainers).
