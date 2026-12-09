@@ -2,11 +2,11 @@
 
 Aplicación web para **registrar y gestionar solicitudes** de soporte de TI: el público alta su pedido y recibe un código de seguimiento (`SOL-2026-000123`); los agentes gestionan estados desde un panel con dashboard.
 
-API desacoplada: **Express + Prisma + MySQL** (backend) y **React + Vite** (frontend).
+API desacoplada: **Express + Prisma + PostgreSQL** (backend) y **React + Vite** (frontend).
 
 ## Puesta en marcha
 
-Requisitos: Node.js 20+, npm y MySQL 8 (local, contenedor o un servicio en la nube).
+Requisitos: Node.js 20+, npm y PostgreSQL (local, contenedor o un servicio en la nube).
 
 1. **Base de datos** — crea un esquema `solicitudes`. Con Docker:
 
@@ -49,7 +49,7 @@ cd backend
 npm test
 ```
 
-22 tests (Vitest + Supertest): autenticación, rate limit, alta pública, consulta por tracking, máquina de estados (incluida la carrera entre agentes) y permisos por rol. La BD está mockeada: los tests corren sin MySQL.
+22 tests (Vitest + Supertest): autenticación, rate limit, alta pública, consulta por tracking, máquina de estados (incluida la carrera entre agentes) y permisos por rol. La BD está mockeada: los tests corren sin base de datos.
 
 ## Decisiones técnicas
 
@@ -59,6 +59,7 @@ npm test
 | Auth | JWT en cookie `httpOnly` + bcrypt | El token no es legible por JavaScript (mitiga robo por XSS). Nunca se usa `localStorage`. |
 | Validación | `express-validator` en el borde + reglas de negocio en el service | La UI puede fallar o ser manipulada; el backend no confía en el cliente. |
 | Acceso a datos | Prisma (consultas parametrizadas) | Elimina inyección SQL por construcción. |
+| Base de datos | PostgreSQL | El reto permite MySQL/PostgreSQL; Render y Neon (sugeridos en los entregables) gestionan Postgres como servicio administrado. El schema no usa tipos específicos de MySQL, así que la migración fue trivial. |
 | Código de seguimiento | `SOL-{año}-{id:06d}`, asignado en la transacción del alta | Deriva de la clave primaria: sin estado extra ni duplicados posibles. Tradeoff: el correlativo es global, no anual. |
 | Estados | Máquina explícita + historial en la misma transacción | Cada cambio queda auditado (autor, fecha, de→a) y no puede quedar estado sin historial. Transiciones con compare-and-set para evitar carreras entre agentes. |
 | TypeScript | A propósito, JavaScript | Equilibrio entre simplicidad y velocidad de desarrollo para el plazo del reto. Se documenta como decisión consciente; el modelo de datos y la validación en runtime cubren parte de lo que daría el tipado estático. |
