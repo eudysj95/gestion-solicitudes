@@ -189,3 +189,47 @@ Si prefieres ver antes que leer: cada imagen lleva el código real resaltado, lo
 ![Panel administrativo](imagenes/app-04-panel-admin.png)
 
 ![Detalle y cambio de estado](imagenes/app-05-detalle-solicitud.png)
+
+### El resto del código (17 láminas más)
+
+**Backend — arranque y configuración:**
+
+![server + config + db](imagenes/codigo-09-arranque.png)
+
+![errors.js](imagenes/codigo-10-errors.png)
+
+**Backend — seguridad (los que más preguntan):**
+
+![middleware/auth - requireAuth y requireRole](imagenes/codigo-11-middleware-auth.png)
+
+![middleware error y validate](imagenes/codigo-12-cierre-validacion.png)
+
+![rutas de sesión con rate limit](imagenes/codigo-13-rutas-auth.png)
+
+![mapa de rutas admin](imagenes/codigo-14-rutas-admin.png)
+
+![controllers de auth - cookie httpOnly](imagenes/codigo-16-controller-auth.png)
+
+![services/auth - DUMMY_HASH y JWT](imagenes/codigo-18-service-auth.png)
+
+**Backend — el resto:**
+
+![validators en la puerta](imagenes/codigo-15-validators.png)
+
+![controllers restantes](imagenes/codigo-17-controllers.png)
+
+![services/usuario - carrera P2002](imagenes/codigo-19-service-usuarios.png)
+
+![schema.prisma - modelo de datos](imagenes/codigo-20-schema.png)
+
+**Frontend — estructura y pantallas:**
+
+![main + App + labels](imagenes/codigo-21-frontend-arranque.png)
+
+![pantallas públicas - form y tracking](imagenes/codigo-22-publicas.png)
+
+![login](imagenes/codigo-23-login.png)
+
+![dashboard](imagenes/codigo-24-dashboard.png)
+
+![detalle](imagenes/codigo-25-detalle.png)
