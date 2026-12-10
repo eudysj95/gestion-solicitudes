@@ -32,3 +32,45 @@ Prioridad de evaluación #1. Este documento mapea cada riesgo del OWASP Top 10 c
 - "Rate limit y respuesta idéntica exista o no el email: mitigo fuerza bruta y evito enumeración de usuarios."
 - "Prisma parametriza las consultas: no existe inyección SQL por construcción."
 - "SSRF no aplica: el backend no hace peticiones salientes con input del usuario."
+
+## Versión con imágenes — los9 casos de la sección4
+
+Cada lámina lleva: la cita del requisito, el riesgo explicado en lenguaje simple, cómo se mitiga en este proyecto y **el código que lo prueba**. Los archivos están en [`imagenes/`](imagenes/).
+
+![Resumen de los9 casos](imagenes/seguridad-00-resumen.png)
+
+**1 · Inyección SQL**
+
+![Inyección SQL](imagenes/seguridad-01-inyeccion-sql.png)
+
+**2 · XSS**
+
+![XSS](imagenes/seguridad-02-xss.png)
+
+**3 · CSRF**
+
+![CSRF](imagenes/seguridad-03-csrf.png)
+
+**4 · Control de acceso**
+
+![Control de acceso](imagenes/seguridad-04-control-acceso.png)
+
+**5 · Gestión de credenciales**
+
+![Credenciales](imagenes/seguridad-05-credenciales.png)
+
+**6 · Sesión y tokens**
+
+![Sesión y tokens](imagenes/seguridad-06-sesion-tokens.png)
+
+**7 · Fuerza bruta**
+
+![Fuerza bruta](imagenes/seguridad-07-fuerza-bruta.png)
+
+**8 · Gestión de secretos**
+
+![Secretos](imagenes/seguridad-08-secretos.png)
+
+**9 · Exposición de información**
+
+![Exposición de información](imagenes/seguridad-09-exposicion-info.png)

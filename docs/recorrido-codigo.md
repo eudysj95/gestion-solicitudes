@@ -233,3 +233,9 @@ Si prefieres ver antes que leer: cada imagen lleva el código real resaltado, lo
 ![dashboard](imagenes/codigo-24-dashboard.png)
 
 ![detalle](imagenes/codigo-25-detalle.png)
+
+### Seguridad — los9 casos del reto con su código probatorio
+
+Las láminas de la sección4 de los requerimientos (riesgo → mitigación → evidencia) están indexadas en [`security-owasp.md`](security-owasp.md#versión-con-imágenes--los9-casos-de-la-sección4), empezando por el resumen:
+
+![Resumen de seguridad](imagenes/seguridad-00-resumen.png)
