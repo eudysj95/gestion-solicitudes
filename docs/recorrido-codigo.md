@@ -147,3 +147,45 @@ El agente se loguea → el servidor le entrega una **credencial guardada en una 
 5. **Gestión**: "Cambia el estado; la máquina de estados valida, el cambio es a prueba de carreras entre agentes y el historial queda anotado en la misma transacción."
 
 **Práctica previa:** `npm test` en `backend/` (24 tests) es el mapa ejecutable de todo lo anterior — autenticación, rate limit, alta, tracking, la carrera entre agentes y los permisos.
+
+---
+
+## 8. Las mismas explicaciones, con imágenes
+
+Si prefieres ver antes que leer: cada imagen lleva el código real resaltado, los números en el margen y la leyenda al lado. Los archivos están en [`imagenes/`](imagenes/).
+
+### Código anotado (los3 archivos clave, en8 láminas)
+
+**`app.js` — cómo recibe una petición:**
+
+![app.js - las puertas de la petición](imagenes/codigo-01-appjs-puertas.png)
+
+![app.js - producción y errores](imagenes/codigo-02-appjs-produccion.png)
+
+**`solicitud.service.js` — donde vive el negocio:**
+
+![Máquina de estados y código](imagenes/codigo-03-estados-codigo.png)
+
+![crearSolicitud - todo o nada](imagenes/codigo-04-crear-solicitud.png)
+
+![listarSolicitudes - filtros server-side](imagenes/codigo-05-listar.png)
+
+![cambiarEstado - compare-and-set](imagenes/codigo-06-cambiar-estado.png)
+
+**La web — cómo habla con el cerebro:**
+
+![api.js - el único teléfono](imagenes/codigo-07-api-js.png)
+
+![auth.jsx - la sesión en pantalla](imagenes/codigo-08-auth-jsx.png)
+
+### La app real, capturada y anotada
+
+![Formulario público](imagenes/app-01-formulario-publico.png)
+
+![Consulta por código](imagenes/app-02-consultar-estado.png)
+
+![Login de agentes](imagenes/app-03-login-agentes.png)
+
+![Panel administrativo](imagenes/app-04-panel-admin.png)
+
+![Detalle y cambio de estado](imagenes/app-05-detalle-solicitud.png)
